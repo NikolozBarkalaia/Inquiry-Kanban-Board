@@ -1,36 +1,254 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inquiry Kanban Board
 
-## Getting Started
+A modern **Kanban-style inquiry management board** built with **Next.js 14 (App Router)**, **React**, **TypeScript**, **Zustand**, and **shadcn/ui**.
+The application supports drag & drop between phases, filtering, optimistic updates, and simulated API routes.
 
-First, run the development server:
+---
+
+## 🚀 Setup Instructions
+
+### 1. Prerequisites
+
+Make sure you have the following installed:
+
+* **Node.js** `>= 18`
+* **npm** or **pnpm / yarn`
+
+---
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+---
+
+### 3. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app will be available at:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+### 4. Production build
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+npm start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📁 Project Structure Overview
 
-## Deploy on Vercel
+```
+src/
+├── app/                     # Next.js App Router
+│   ├── api/inquiries/       # API routes (mock backend)
+│   │   ├── [id]/route.ts    # PATCH inquiry phase
+│   │   └── route.ts         # GET inquiries
+│   ├── globals.css          # Global styles (Tailwind)
+│   ├── layout.tsx           # Root layout
+│   └── page.tsx             # Home page
+│
+├── components/              # Reusable UI & feature components
+│   ├── filters/
+│   │   ├── FilterComponents/
+│   │   │   ├── ActiveFiltersBadge.tsx
+│   │   │   ├── ClientSearch.tsx
+│   │   │   ├── DateRangeFilter.tsx
+│   │   │   └── MinValueFilter.tsx
+│   │   └── FilterPanel.tsx
+│   │
+│   ├── inquiry/
+│   │   ├── InquiryDetailModal.tsx
+│   │   └── PhaseSelect.tsx
+│   │
+│   ├── kanban/
+│   │   ├── KanbanBoard.tsx
+│   │   ├── KanbanCard.tsx
+│   │   ├── KanbanColumn.tsx
+│   │   └── KanbanHeader.tsx
+│   │
+│   └── ui/                  # shadcn/ui components
+│       ├── button.tsx
+│       ├── calendar.tsx
+│       ├── dialog.tsx
+│       ├── input.tsx
+│       ├── label.tsx
+│       ├── loader.tsx
+│       ├── popover.tsx
+│       └── slider.tsx
+│
+├── hooks/                   # Custom React hooks
+│   ├── useDragAndDrop.ts
+│   └── useRelativeTimeLive.ts
+│
+├── lib/                     # Utilities & helpers
+│   ├── api.ts               # API helpers
+│   ├── constants.ts         # Static constants (phases, etc.)
+│   ├── debounce.ts          # Debounce utility
+│   ├── delay.ts             # Artificial network delay
+│   ├── formatters.ts        # Date / value formatters
+│   └── utils.ts
+│
+├── mock/                    # Mock data
+│   └── inquiries.ts
+│
+├── store/                   # Zustand stores
+│   ├── filterStore.ts
+│   └── inquiryStore.ts
+│
+├── types/                   # TypeScript types
+│   ├── api.ts
+│   ├── filters.ts
+│   └── inquiry.ts
+│
+├── pages/                   # (Legacy - not used actively)
+└── ...
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🧠 State Management
+
+### Zustand Stores
+
+* **`filterStore`** – manages client name, min value, and date range filters
+* **`inquiryStore`** – manages inquiries list, loading state, and optimistic updates
+
+Zustand was chosen for:
+
+* Minimal boilerplate
+* Global state without context hell
+* Excellent performance
+
+---
+
+## 📦 Libraries Used & Why
+
+### Core Framework
+
+* **Next.js 14**
+
+  * App Router
+  * API Routes
+  * Server / Client Components
+
+* **React 18**
+
+  * Concurrent rendering
+  * Hooks-based architecture
+
+* **TypeScript**
+
+  * Strong typing
+  * Safer refactoring
+
+---
+
+### UI & Styling
+
+* **Tailwind CSS**
+  Utility-first styling for fast and consistent UI development.
+
+* **shadcn/ui**
+  Accessible, unstyled components built on Radix UI. Easy to customize and maintain.
+
+* **Radix UI** (`dialog`, `popover`, `slider`, etc.)
+  Low-level, accessible primitives used by shadcn/ui.
+
+* **lucide-react**
+  Lightweight, modern icon library.
+
+---
+
+### Drag & Drop
+
+* **@hello-pangea/dnd**
+  Maintained fork of `react-beautiful-dnd` with better React 18 support.
+
+* **@dnd-kit**
+  Used for lower-level drag-and-drop utilities and extensibility.
+
+---
+
+### Dates & Time
+
+* **dayjs**
+  Lightweight date manipulation library.
+
+* **date-fns**
+  Functional utilities for date formatting and comparison.
+
+* **react-day-picker**
+  Date range picker used in filters.
+
+---
+
+### Utilities
+
+* **clsx** + **tailwind-merge**
+  Clean conditional class handling without Tailwind conflicts.
+
+* **debounce utility**
+  Prevents excessive filter updates and re-renders.
+
+---
+
+### Linting & Tooling
+
+* **ESLint (Next.js config)**
+  Code quality and best practices.
+
+* **PostCSS + Tailwind**
+  Styling pipeline.
+
+---
+
+## 🔄 API & Data Flow
+
+* API routes are located in `app/api/inquiries`
+* Uses **mock data** (`src/mock/inquiries.ts`)
+* Artificial delay (`delay.ts`) simulates real network latency
+* Optimistic updates are applied when dragging inquiries between phases
+
+---
+
+## 🧪 Loader & UX
+
+* Global loading state is stored in `inquiryStore`
+* Custom **shadcn-style Loader** component is reused across:
+
+  * Page load
+  * Kanban board refresh
+  * Filter updates
+* Layout stability is preserved using fixed min-heights
+
+---
+
+## ✅ Key Features
+
+* Drag & drop Kanban board
+* Optimistic UI updates
+* Filter sync with URL params
+* Reusable loader
+* Clean, scalable architecture
+
+---
+
+## 📌 Notes
+
+This project is structured for **scalability**, **readability**, and **real-world patterns** often used in production-grade React + Next.js applications.
+
+---
+
+**Author:** Nikoloz Barkalaia
